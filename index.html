@@ -1,2 +1,139 @@
-# The-architecture-of-frequency-
-An interactive digital codex exploring Nikola Tesla’s 3-6-9 harmonic principles, vortex mathematics, universal attraction, and growth mindset philosophy. Written and designed by Maria | A Gloria Masterpieces Studio Creation.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Architecture of Frequency — Maria | Gloria Masterpieces Studio</title>
+  <style>
+    :root {
+      --bg: #0c0b10;
+      --surface: #16141f;
+      --text: #f3efe6;
+      --muted: #b8b0a2;
+      --gold: #d4af37;
+      --border: rgba(212, 175, 55, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #1d1829 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.7;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .container { max-width: 780px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 2.5rem 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 2.5rem;
+    }
+    .studio {
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+    h1 { font-size: clamp(1.8rem, 4.5vw, 2.8rem); font-weight: normal; margin-bottom: 0.5rem; }
+    .subtitle { color: var(--muted); font-style: italic; margin-bottom: 1rem; }
+    .author { font-size: 0.95rem; color: var(--gold); }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+    h2 { color: var(--gold); font-size: 1.35rem; font-weight: normal; margin-bottom: 0.9rem; }
+    p { margin-bottom: 1rem; color: var(--text); }
+    ol { padding-left: 1.35rem; color: var(--muted); }
+    li { margin-bottom: 0.45rem; }
+    .oracle-box {
+      margin-top: 1rem;
+      padding: 1.25rem;
+      border: 1px solid var(--gold);
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.06);
+      text-align: center;
+    }
+    .oracle-card { font-size: 1.15rem; color: var(--gold); margin-bottom: 0.4rem; }
+    .oracle-meaning { color: var(--text); font-style: italic; }
+    button {
+      margin-top: 1rem;
+      background: var(--gold);
+      color: #111;
+      border: none;
+      padding: 0.7rem 1.35rem;
+      border-radius: 999px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="studio">Gloria Masterpieces Studio</div>
+      <h1>The Architecture of Frequency</h1>
+      <div class="subtitle">The 3-6-9 Codex of Attraction &amp; Growth Mindset</div>
+      <div class="author">By Maria</div>
+    </header>
+
+    <section>
+      <h2>I. Resonance, Vortex &amp; Growth</h2>
+      <p>
+        Inspired by harmonic wave resonance, vortex mathematics, and the enduring pull of 3, 6, and 9,
+        this codex treats attention and deliberate habit as frequencies you tune daily rather than
+        passive wishes.
+      </p>
+      <p>
+        A growth mindset turns friction into signal: every setback reveals where your craft,
+        emotional steadiness, or daily rhythm needs recalibration.
+      </p>
+    </section>
+
+    <section>
+      <h2>II. The 7-Step Mastery Path</h2>
+      <ol>
+        <li><strong>Quiet the Noise:</strong> Name the mental loop before reacting.</li>
+        <li><strong>Set a Clear Frequency:</strong> Define one focused intention for the cycle.</li>
+        <li><strong>Anchor in 3-6-9 Rhythm:</strong> Revisit your core aim morning, midday, and night.</li>
+        <li><strong>Test Through Action:</strong> Take one concrete step that proves commitment.</li>
+        <li><strong>Reframe Friction:</strong> Ask what skill or boundary the obstacle is building.</li>
+        <li><strong>Protect Coherence:</strong> Guard your sleep, energy, and environment.</li>
+        <li><strong>Integrate &amp; Refine:</strong> Review what resonated and carry only what fits.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>III. Eight-Card Codex Oracle</h2>
+      <p>Draw a card for a contemplative focal point.</p>
+      <div class="oracle-box">
+        <div class="oracle-card" id="cardTitle">Card I — The Spark (3)</div>
+        <div class="oracle-meaning" id="cardText">Begin cleanly; clarity multiplies when you start before perfection arrives.</div>
+      </div>
+      <button type="button" id="drawBtn">Draw Next Card</button>
+    </section>
+  </div>
+
+  <script>
+    const deck = [
+      ["Card I — The Spark (3)", "Begin cleanly; clarity multiplies when you start before perfection arrives."],
+      ["Card II — The Balance (6)", "Harmony lives in proportion—align effort with rest and recovery."],
+      ["Card III — The Horizon (9)", "Step back to see the wider pattern; completion makes room for renewal."],
+      ["Card IV — Still Water", "Calm observation reveals what hurried reaction misses."],
+      ["Card V — The Forge", "Pressure shapes resilient structure when met with curiosity."],
+      ["Card VI — Harmonic Tone", "Match your daily habits to the life you are building."],
+      ["Card VII — Threshold", "A quiet shift in perspective opens a door that force could not."],
+      ["Card VIII — Return to Center", "Strip away excess until only the essential signal remains."]
+    ];
+    let idx = 0;
+    document.getElementById("drawBtn").addEventListener("click", () => {
+      idx = (idx + 1) % deck.length;
+      document.getElementById("cardTitle").textContent = deck[idx][0];
+      document.getElementById("cardText").textContent = deck[idx][1];
+    });
+  </script>
+</body>
+</html>
