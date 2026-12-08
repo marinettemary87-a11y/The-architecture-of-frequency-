@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Architecture of Frequency | Maria — Gloria Masterpieces Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#07090F',
+            midnight: '#0D1322',
+            deepNavy: '#11192E',
+            gold: {
+              DEFAULT: '#D4AF37',
+              light: '#F3E5AB',
+              dark: '#997A1E',
+              bronze: '#B8860B'
+            },
+            crimson: {
+              DEFAULT: '#6B0F1A',
+              light: '#941B29',
+              dark: '#42070E'
+            }
+          },
+          fontFamily: {
+            display: ['Cinzel', 'serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+            body: ['Lora', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --gold-primary: #D4AF37;
+      --gold-light: #F3E5AB;
+      --gold-dark: #8C6D1F;
+      --obsidian: #07090F;
+      --midnight: #0D1322;
+      --crimson: #6B0F1A;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: #997A1E #07090F;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07090F;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #997A1E, #D4AF37, #997A1E);
+      border-radius: 3px;
+    }
+
+    body {
+      background-color: #07090F;
+      color: #EAE4D3;
+      overflow-x: hidden;
+      selection-background-color: rgba(212, 175, 55, 0.3);
+    }
+
+    /* Gold Leaf Text Gradient */
+    .text-gold-foil {
+      background: linear-gradient(135deg, #BF953F 0%, #FCF6BA 35%, #B38728 65%, #FBF5B7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .bg-gold-foil {
+      background: linear-gradient(135deg, #BF953F 0%, #FCF6BA 45%, #B38728 75%, #AA771C 100%);
+    }
+
+    /* Ornate Codex Frame & Borders */
+    .codex-frame {
+      background: radial-gradient(circle at 50% 0%, rgba(19, 28, 49, 0.92) 0%, rgba(7, 9, 15, 0.97) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: 
+        0 25px 60px -15px rgba(0, 0, 0, 0.9),
+        inset 0 0 30px rgba(212, 175, 55, 0.05);
+      position: relative;
+    }
+
+    .codex-inner-border {
+      border: 1px solid rgba(212, 175, 55, 0.18);
+    }
+
+    /* Corner Filigree SVGs */
+    .corner-ornament {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .corner-tl { top: 8px; left: 8px; }
+    .corner-tr { top: 8px; right: 8px; transform: scaleX(-1); }
+    .corner-bl { bottom: 8px; left: 8px; transform: scaleY(-1); }
+    .corner-br { bottom: 8px; right: 8px; transform: scale(-1, -1); }
+
+    /* Page Turn Transition */
+    .page-transition-enter {
+      animation: pageReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+        filter: blur(2px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    /* Slow Celestial Rotation */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinReverseSlow {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .animate-spin-slow {
+      animation: spinSlow 60s linear infinite;
+    }
+    .animate-spin-reverse-slow {
+      animation: spinReverseSlow 45s linear infinite;
+    }
+
+    /* Glow Pulse */
+    @keyframes goldPulse {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.35)); }
+      50% { filter: drop-shadow(0 0 18px rgba(243, 229, 171, 0.65)); }
+    }
+    .gold-glow {
+      animation: goldPulse 4s ease-in-out infinite;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"].gold-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(212, 175, 55, 0.18);
+      height: 4px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].gold-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FCF6BA 10%, #D4AF37 70%, #8C6D1F 100%);
+      border: 1px solid #07090F;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].gold-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Card Flip Effect for Oracle Deck */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Drop cap styling */
+    .drop-cap::first-letter {
+      float: left;
+      font-family: 'Cinzel', serif;
+      font-size: 3.5rem;
+      line-height: 0.85;
+      padding-top: 4px;
+      padding-right: 12px;
+      padding-bottom: 2px;
+      color: #D4AF37;
+      text-shadow: 0 2px 10px rgba(212, 175, 55, 0.3);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-body antialiased relative">
+
+  <!-- Ambient Starfield & Sacred Geometry Canvas -->
+  <canvas id="celestialBg" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Toast Notification Banner (No alert() ever used) -->
+  <div id="toastBanner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-3">
+    <div class="bg-midnight/95 border border-gold/60 text-gold-light px-5 py-2.5 rounded-full shadow-2xl flex items-center gap-2.5 text-sm font-sans tracking-wide backdrop-blur-md">
+      <span class="text-gold">✦</span>
+      <span id="toastText">Frequency Aligned</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-gold/25">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Left: TOC Trigger & Brand -->
+      <div class="flex items-center gap-3">
+        <button id="tocToggleBtn" aria-label="Open Table of Contents" class="p-2.5 rounded-lg border border-gold/30 hover:border-gold bg-midnight/70 text-gold-light hover:text-gold transition-all flex items-center gap-2 text-xs font-display tracking-widest uppercase">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h12M4 18h16"/>
+          </svg>
+          <span class="hidden sm:inline">Index</span>
+        </button>
+        <button onclick="goToChapter(0)" class="text-left group">
+          <div class="font-display text-xs sm:text-sm tracking-[0.2em] text-gold-foil font-bold uppercase">The 3·6·9 Codex</div>
+          <div class="text-[10px] font-sans tracking-[0.18em] text-gold-light/60 uppercase hidden md:block">Maria · Gloria Masterpieces Studio</div>
+        </button>
+      </div>
+
+      <!-- Center: Current Chapter Indicator -->
+      <div class="hidden lg:flex items-center gap-2 text-xs font-display tracking-[0.18em] text-gold-light/80 uppercase">
+        <span class="text-gold">✦</span>
+        <span id="headerChapterLabel">Cover · The Codex</span>
+        <span class="text-gold">✦</span>
+      </div>
+
+      <!-- Right: Audio Resonance Toggle & Quick Page Counter -->
+      <div class="flex items-center gap-2.5">
+        <button id="audioToggleBtn" title="Toggle 432Hz/369Hz Harmonic Resonance" class="px-3 py-2 rounded-lg border border-gold/30 hover:border-gold bg-midnight/70 text-gold-light/80 hover:text-gold transition-all flex items-center gap-2 text-xs font-sans">
+          <span id="audioIcon" class="w-2 h-2 rounded-full bg-gold/40"></span>
+          <span id="audioLabel" class="hidden sm:inline">432Hz Tone: Off</span>
+          <span class="sm:hidden">432Hz</span>
+        </button>
+        <div class="px-3 py-1.5 rounded-lg bg-crimson/30 border border-gold/25 font-display text-xs text-gold-light tracking-widest">
+          <span id="pageIndicator">0 / 7</span>
+        </div>
+      </div>
+    </div>
+    <!-- Progress Bar -->
+    <div class="w-full h-[2px] bg-midnight">
+      <div id="readingProgressBar" class="h-full bg-gold-foil transition-all duration-500" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Table of Contents Slide-Over Drawer -->
+  <div id="tocOverlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300">
+    <aside id="tocDrawer" class="w-full max-w-md h-full bg-obsidian border-r border-gold/40 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto transform -translate-x-full transition-transform duration-300">
+      <div>
+        <div class="flex items-center justify-between pb-5 border-b border-gold/25">
+          <div>
+            <p class="text-[10px] font-sans uppercase tracking-[0.25em] text-gold/80">Gloria Masterpieces Studio</p>
+            <h2 class="font-display text-xl text-gold-foil font-bold tracking-wider mt-0.5">Table of Contents</h2>
+          </div>
+          <button id="tocCloseBtn" class="p-2 rounded-lg border border-gold/30 text-gold-light hover:text-gold hover:border-gold transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <nav id="tocList" class="mt-6 space-y-2">
+          <!-- Populated dynamically via JS -->
+        </nav>
+      </div>
+
+      <div class="mt-8 pt-5 border-t border-gold/20 text-center">
+        <p class="font-serif italic text-gold-light/80 text-sm">“If you want to find the secrets of the universe, think in terms of energy, frequency and vibration.”</p>
+        <p class="font-display text-[10px] tracking-[0.25em] text-gold uppercase mt-2">Authored by Maria</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Main Web Book Viewport -->
+  <main class="flex-1 relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+    
+    <!-- Book Container -->
+    <article id="bookViewport" class="codex-frame rounded-2xl p-5 sm:p-10 md:p-14 min-h-[72vh] flex flex-col justify-between page-transition-enter">
+      
+      <!-- Decorative Corner Filigrees -->
+      <svg class="corner-ornament corner-tl" viewBox="0 0 40 40" fill="none">
+        <path d="M2 38V14C2 7.37258 7.37258 2 14 2H38" stroke="#D4AF37" stroke-width="1.5"/>
+        <path d="M7 34V16C7 11.0294 11.0294 7 16 7H34" stroke="#D4AF37" stroke-width="0.75" stroke-opacity="0.6"/>
+        <circle cx="14" cy="14" r="2.5" fill="#D4AF37"/>
+      </svg>
+      <svg class="corner-ornament corner-tr" viewBox="0 0 40 40" fill="none">
+        <path d="M2 38V14C2 7.37258 7.37258 2 14 2H38" stroke="#D4AF37" stroke-width="1.5"/>
+        <path d="M7 34V16C7 11.0294 11.0294 7 16 7H34" stroke="#D4AF37" stroke-width="0.75" stroke-opacity="0.6"/>
+        <circle cx="14" cy="14" r="2.5" fill="#D4AF37"/>
+      </svg>
+      <svg class="corner-ornament corner-bl" viewBox="0 0 40 40" fill="none">
+        <path d="M2 38V14C2 7.37258 7.37258 2 14 2H38" stroke="#D4AF37" stroke-width="1.5"/>
+        <path d="M7 34V16C7 11.0294 11.0294 7 16 7H34" stroke="#D4AF37" stroke-width="0.75" stroke-opacity="0.6"/>
+        <circle cx="14" cy="14" r="2.5" fill="#D4AF37"/>
+      </svg>
+      <svg class="corner-ornament corner-br" viewBox="0 0 40 40" fill="none">
+        <path d="M2 38V14C2 7.37258 7.37258 2 14 2H38" stroke="#D4AF37" stroke-width="1.5"/>
+        <path d="M7 34V16C7 11.0294 11.0294 7 16 7H34" stroke="#D4AF37" stroke-width="0.75" stroke-opacity="0.6"/>
+        <circle cx="14" cy="14" r="2.5" fill="#D4AF37"/>
+      </svg>
+
+      <!-- Dynamic Chapter Content Mount -->
+      <div id="chapterContent" class="w-full"></div>
+
+      <!-- Bottom Page Turn Controls inside Book -->
+      <div class="mt-12 pt-6 border-t border-gold/25 flex flex-wrap items-center justify-between gap-4">
+        <button id="prevPageBtn" onclick="prevChapter()" class="px-4 py-2.5 rounded-xl border border-gold/35 hover:border-gold bg-midnight/80 text-gold-light hover:text-gold disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-2 font-display text-xs tracking-[0.18em] uppercase">
+          <span>←</span>
+          <span>Previous Folio</span>
+        </button>
+
+        <div class="flex items-center gap-1.5" id="pageDots">
+          <!-- Page dots injected via JS -->
+        </div>
+
+        <button id="nextPageBtn" onclick="nextChapter()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-obsidian font-bold hover:brightness-110 disabled:opacity-30 disabled:pointer-events-none transition-all flex items-center gap-2 font-display text-xs tracking-[0.18em] uppercase shadow-lg shadow-gold/20">
+          <span id="nextBtnText">Next Folio</span>
+          <span>→</span>
+        </button>
+      </div>
+    </article>
+
+    <!-- Colophon / Studio Signature Footer -->
+    <footer class="mt-8 text-center py-6 px-4">
+      <div class="inline-flex flex-col items-center">
+        <div class="flex items-center gap-3 text-gold/60 text-xs mb-2">
+          <span class="w-12 h-[1px] bg-gradient-to-r from-transparent to-gold/60"></span>
+          <span>✦ 3 · 6 · 9 ✦</span>
+          <span class="w-12 h-[1px] bg-gradient-to-l from-transparent to-gold/60"></span>
+        </div>
+        <p class="font-display text-xs sm:text-sm tracking-[0.25em] text-gold-light uppercase">
+          Authored by <span class="text-gold font-bold">Maria</span> &nbsp;|&nbsp; Created by <span class="text-gold font-bold">Gloria Masterpieces Studio</span>
+        </p>
+        <p class="font-sans text-[11px] text-gold-light/50 mt-1.5 tracking-wider">
+          The Architecture of Frequency · Digital First Edition
+        </p>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DATA & PHILOSOPHICAL ARCHIVE (MARIA'S 8 ORIGINAL QUOTES & CHAPTERS)
+    // =========================================================================
+    const MARIA_QUOTES = [
+      {
+        id: 1,
+        text: "Your mind is the architect, your emotions are the energy, and your actions are the instruments through which invisible intentions become visible realities.",
+        theme: "The Triadic Law of Creation",
+        motif: "Tesla & Cosmic Architect"
+      },
+      {
+        id: 2,
+        text: "Nine is not merely a number in my philosophy. It is a reminder that every ending carries the mathematical possibility of a new beginning.",
+        theme: "The Sacred Axis of Nine",
+        motif: "Pyramids & Vortex Spiral"
+      },
+      {
+        id: 3,
+        text: "Before a kingdom is built, it exists in someone's imagination. Before a destiny is changed, it exists in someone's decision. Never underestimate the invisible world within you.",
+        theme: "Sovereignty of Imagination",
+        motif: "Celestial Temple & Muse"
+      },
+      {
+        id: 4,
+        text: "Do not beg the universe for a reality your own mind refuses to believe in. Become mentally acquainted with the life you wish to experience.",
+        theme: "Mental Acquaintance & Belief",
+        motif: "Orbital Resonance"
+      },
+      {
+        id: 5,
+        text: "What you repeatedly entertain in your mind eventually influences what you pursue in the world. Guard your thoughts; they are the silent beginnings of your future.",
+        theme: "Guardianship of Attention",
+        motif: "Golden Stairway"
+      },
+      {
+        id: 6,
+        text: "The greatest inventions were once invisible to the world. Never confuse what society cannot yet perceive with what the human mind has not yet discovered.",
+        theme: "Tesla's Visionary Principle",
+        motif: "Wardenclyffe Coil & Lightning"
+      },
+      {
+        id: 7,
+        text: "Your mind is a limitless universe; nurture it, explore it, and unlock its highest potential.",
+        theme: "Neuroplasticity & Infinite Potential",
+        motif: "Luminous DNA Helix"
+      },
+      {
+        id: 8,
+        text: "You create your own reality through the energy you emit, the thoughts you choose, and the actions you take.",
+        theme: "The Complete Circuit",
+        motif: "The Philosopher's Codex"
+      }
+    ];
+
+    const MINDSET_TRANSMUTATIONS = [
+      {
+        fixed: "“I am not ready yet; I don't have enough resources.”",
+        growth: "“Every great invention began in the invisible workshop of the mind. I build the internal blueprint today so the external resources recognize where to gather.”",
+        code: "3 · Intention"
+      },
+      {
+        fixed: "“Nobody around me understands or supports my vision.”",
+        growth: "“Never confuse what society cannot yet perceive with what my mind has not yet discovered. Visionaries calibrate to future frequencies, not current applause.”",
+        code: "6 · Resonance"
+      },
+      {
+        fixed: "“This chapter ended in failure; I have to start from zero.”",
+        growth: "“Nine is the mathematical proof that every ending carries the exact architecture of a new beginning. Nothing is lost—only transformed into higher wisdom.”",
+        code: "9 · Renewal"
+      },
+      {
+        fixed: "“I keep wishing for change, yet my circumstances stay the same.”",
+        growth: "“I do not beg the universe for a reality my own mind refuses to believe in. I align my thoughts, emotional voltage, and daily disciplined actions into one coherent circuit.”",
+        code: "3·6·9 · Circuit"
+      },
+      {
+        fixed: "“My habits and doubts are too deeply wired to change.”",
+        growth: "“My mind is a limitless universe governed by neuroplasticity. What I repeatedly entertain shapes what I pursue—today I guard my thoughts as sacred seeds.”",
+        code: "Neuro-Architecture"
+      }
+    ];
+
+    const SEVEN_STEPS = [
+      {
+        num: "I",
+        title: "Mental Blueprinting (Tesla's Internal Laboratory)",
+        desc: "Nikola Tesla constructed, tested, and refined his turbines entirely inside his imagination before touching physical metal. Spend 5 quiet minutes daily visualizing your objective with architectural precision—shape, texture, dialogue, and outcome."
+      },
+      {
+        num: "II",
+        title: "Guard the Gateways of Attention",
+        desc: "“What you repeatedly entertain in your mind eventually influences what you pursue in the world.” Audit your mental diet. Filter out passive doubt and low-frequency noise; every repeated thought carves a neural pathway."
+      },
+      {
+        num: "III",
+        title: "Emotional Calibration (Matching the Voltage)",
+        desc: "A blueprint without electrical current remains static paper. Elevate your emotional state—gratitude, calm certainty, and creative enthusiasm—to supply the high-amplitude carrier wave that magnetizes opportunities."
+      },
+      {
+        num: "IV",
+        title: "The 3-6-9 Rhythm of Focus",
+        desc: "Anchor your awareness across the arc of the day: 3 intentions at dawn (seed), 6 emotional affirmations at midday (amplification), and 9 gratitude & action anchors at dusk (completion)."
+      },
+      {
+        num: "V",
+        title: "Cognitive Reframing & Growth Resilience",
+        desc: "When friction appears, treat resistance as laboratory feedback rather than defeat. Become mentally acquainted with solving problems at the level of the person you are becoming."
+      },
+      {
+        num: "VI",
+        title: "Grounded Physical Action (Closing the Circuit)",
+        desc: "Your actions are the copper grounding wire through which invisible intentions enter physical reality. Take one bold, concrete step every single day that proves your belief in motion."
+      },
+      {
+        num: "VII",
+        title: "Detachment & Cycle Completion (The Law of 9)",
+        desc: "Release anxious obsession over the 'how' and 'when.' Trust the mathematical harmony of cause and effect, allowing each completed cycle to unfold into your next evolution."
+      }
+    ];
+
+    const CHAPTERS = [
+      { id: 0, short: "Cover", title: "The Architecture of Frequency" },
+      { id: 1, short: "Chapter I", title: "The Invisible Architecture" },
+      { id: 2, short: "Chapter II", title: "Mathematics & Physics of Resonance" },
+      { id: 3, short: "Chapter III", title: "The Sacred Code of 3, 6 & 9" },
+      { id: 4, short: "Chapter IV", title: "The Growth Mindset Philosophy" },
+      { id: 5, short: "Chapter V", title: "The 7-Step Blueprint of Creation" },
+      { id: 6, short: "Chapter VI", title: "Maria's Gallery of Aphorisms" }
+    ];
+
+    // =========================================================================
+    // 2. BESPOKE SVG CREST GENERATOR (MATCHING USER'S 3-6-9 TESLA EMBLEM)
+    // =========================================================================
+    function getSacredCrestSVG(sizeClass = "w-48 h-48 sm:w-60 sm:h-60") {
+      return `
+        <svg class="${sizeClass} mx-auto gold-glow select-none" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#997A1E"/>
+              <stop offset="30%" stop-color="#F3E5AB"/>
+              <stop offset="60%" stop-color="#D4AF37"/>
+              <stop offset="100%" stop-color="#8C6D1F"/>
+            </linearGradient>
+            <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.28"/>
+              <stop offset="70%" stop-color="#0D1322" stop-opacity="0.05"/>
+              <stop offset="100%" stop-color="#07090F" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Ambient Radial Aura -->
+          <circle cx="160" cy="160" r="148" fill="url(#coreGlow)"/>
+
+          <!-- Outer Double Sovereign Rings -->
+          <circle cx="160" cy="160" r="144" stroke="url(#goldGrad)" stroke-width="2.5"/>
+          <circle cx="160" cy="160" r="136" stroke="url(#goldGrad)" stroke-width="1" stroke-opacity="0.75"/>
+          <circle cx="160" cy="160" r="118" stroke="url(#goldGrad)" stroke-width="0.6" stroke-dasharray="3 4" stroke-opacity="0.6"/>
+
+          <!-- Celestial Sunburst Rays -->
+          <g stroke="url(#goldGrad)" stroke-width="0.7" stroke-opacity="0.45">
+            <line x1="160" y1="24" x2="160" y2="52"/>
+            <line x1="160" y1="268" x2="160" y2="296"/>
+            <line x1="24" y1="160" x2="52" y2="160"/>
+            <line x1="268" y1="160" x2="296" y2="160"/>
+            <line x1="64" y1="64" x2="86" y2="86"/>
+            <line x1="234" y1="234" x2="256" y2="256"/>
+            <line x1="256" y1="64" x2="234" y2="86"/>
+            <line x1="86" y1="234" x2="64" y2="256"/>
+          </g>
+
+          <!-- Sacred Equilateral Triangle -->
+          <polygon points="160,54 256,222 64,222" stroke="url(#goldGrad)" stroke-width="2.4" fill="rgba(13, 19, 34, 0.55)"/>
+          <polygon points="160,66 245,215 75,215" stroke="url(#goldGrad)" stroke-width="0.9" stroke-opacity="0.75" fill="none"/>
+
+          <!-- Inner Vortex Circle & Golden Spiral -->
+          <circle cx="160" cy="164" r="54" stroke="url(#goldGrad)" stroke-width="1.1" stroke-opacity="0.85"/>
+          <path d="M160 112 C192 112, 212 138, 208 168 C204 196, 178 214, 150 210 C125 206, 112 184, 116 160 C120 140, 138 128, 158 130" stroke="url(#goldGrad)" stroke-width="1.2" stroke-linecap="round" fill="none" stroke-opacity="0.8"/>
+          <path d="M160 216 C128 216, 108 190, 112 160 C116 132, 142 114, 170 118 C195 122, 208 144, 204 168" stroke="url(#goldGrad)" stroke-width="0.8" stroke-linecap="round" fill="none" stroke-opacity="0.5"/>
+
+          <!-- Tesla Induction Coils at Base of Triangle -->
+          <g stroke="url(#goldGrad)" stroke-width="1.6" fill="none" stroke-linecap="round">
+            <!-- Left Coil -->
+            <path d="M92 232 Q97 224 102 232 T112 232 T122 232 T132 232 T142 232"/>
+            <!-- Right Coil -->
+            <path d="M178 232 Q183 224 188 232 T198 232 T208 232 T218 232 T228 232"/>
+            <!-- Center Spark Node -->
+            <circle cx="160" cy="232" r="3" fill="#F3E5AB"/>
+            <path d="M160 222 L160 244 M152 232 L168 232" stroke-width="1"/>
+          </g>
+
+          <!-- Crown & Base Botanical Filigree Flourishes -->
+          <path d="M160 28 L164 40 L175 43 L164 46 L160 56 L156 46 L145 43 L156 40 Z" fill="url(#goldGrad)"/>
+          <path d="M160 264 L163 273 L172 276 L163 279 L160 288 L157 279 L148 276 L157 273 Z" fill="url(#goldGrad)"/>
+
+          <!-- Sacred Numbers: 3 (Left), 6 (Right), 9 (Center) -->
+          <text x="82" y="132" text-anchor="middle" font-family="Cinzel, serif" font-weight="900" font-size="46" fill="url(#goldGrad)" stroke="#07090F" stroke-width="0.6">3</text>
+          <text x="238" y="132" text-anchor="middle" font-family="Cinzel, serif" font-weight="900" font-size="46" fill="url(#goldGrad)" stroke="#07090F" stroke-width="0.6">6</text>
+          <text x="160" y="186" text-anchor="middle" font-family="Cinzel, serif" font-weight="900" font-size="68" fill="url(#goldGrad)" stroke="#07090F" stroke-width="0.8">9</text>
+
+          <!-- Four-Point Spark Stars -->
+          <path d="M56 104 L58 109 L63 111 L58 113 L56 118 L54 113 L49 111 L54 109 Z" fill="#F3E5AB"/>
+          <path d="M264 104 L266 109 L271 111 L266 113 L264 118 L262 113 L257 111 L262 109 Z" fill="#F3E5AB"/>
+        </svg>
+      `;
+    }
+
+    function getQuoteCardBlock(quoteObj) {
+      return `
+        <blockquote class="my-8 p-6 sm:p-8 rounded-xl bg-gradient-to-b from-midnight/95 to-obsidian/95 border border-gold/40 shadow-xl relative overflow-hidden">
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-[1px] bg-gradient-to-r from-transparent via-gold to-transparent"></div>
+          <div class="text-center">
+            <span class="font-serif text-4xl text-gold/70 leading-none select-none">“</span>
+            <p class="font-serif italic text-xl sm:text-2xl text-gold-light leading-relaxed max-w-2xl mx-auto -mt-3">
+              ${quoteObj.text}
+            </p>
+            <div class="mt-4 flex items-center justify-center gap-3">
+              <span class="w-8 h-[1px] bg-gold/50"></span>
+              <span class="font-display text-xs tracking-[0.35em] text-gold uppercase font-semibold">M A R I A</span>
+              <span class="w-8 h-[1px] bg-gold/50"></span>
+            </div>
+          </div>
+        </blockquote>
+      `;
+    }
+
+    // =========================================================================
+    // 3. CHAPTER RENDERERS
+    // =========================================================================
+    function renderChapter(index) {
+      const container = document.getElementById('chapterContent');
+      
+      switch (index) {
+        case 0: // COVER PAGE
+          container.innerHTML = `
+            <div class="text-center py-4 sm:py-8 flex flex-col items-center">
+              <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-crimson/35 border border-gold/35 text-gold-light text-[11px] font-display tracking-[0.25em] uppercase mb-6">
+                <span>✦</span>
+                <span>A Gloria Masterpieces Studio Creation</span>
+                <span>✦</span>
+              </div>
+
+              ${getSacredCrestSVG("w-52 h-52 sm:w-64 sm:h-64")}
+
+              <h1 class="mt-6 font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-wider text-gold-foil leading-tight uppercase">
+                The Architecture<br/>of Frequency
+              </h1>
+
+              <div class="my-4 flex items-center justify-center gap-4 w-full max-w-md">
+                <span class="flex-1 h-[1px] bg-gradient-to-r from-transparent to-gold/60"></span>
+                <span class="font-display text-xs tracking-[0.3em] text-gold uppercase">3 · 6 · 9</span>
+                <span class="flex-1 h-[1px] bg-gradient-to-l from-transparent to-gold/60"></span>
+              </div>
+
+              <p class="font-serif italic text-xl sm:text-2xl text-gold-light/90 max-w-2xl leading-relaxed">
+                The 3-6-9 Codex of Attraction, Mathematical Resonance &amp; Growth Mindset Philosophy
+              </p>
+
+              <p class="mt-5 font-display text-xs sm:text-sm tracking-[0.25em] text-gold uppercase">
+                Written &amp; Conceptualized by <span class="underline decoration-gold/50 underline-offset-4">Maria</span>
+              </p>
+
+              <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+                <button onclick="goToChapter(1)" class="px-8 py-4 rounded-xl bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-obsidian font-display font-bold text-sm tracking-[0.22em] uppercase shadow-xl shadow-gold/25 hover:scale-[1.03] transition-transform flex items-center gap-3">
+                  <span>Open the Codex</span>
+                  <span>✦</span>
+                </button>
+                <button onclick="goToChapter(6)" class="px-6 py-4 rounded-xl border border-gold/40 bg-midnight/80 hover:border-gold text-gold-light font-display text-xs tracking-[0.2em] uppercase transition-all">
+                  Maria's Oracle Deck
+                </button>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 1: // CHAPTER I: THE INVISIBLE ARCHITECTURE
+          container.innerHTML = `
+            <div>
+              <div class="text-center mb-8">
+                <p class="font-display text-xs tracking-[0.3em] text-gold uppercase">Chapter I</p>
+                <h2 class="font-display text-2xl sm:text-4xl font-bold text-gold-foil mt-2 tracking-wide">The Invisible Architecture</h2>
+                <p class="font-serif italic text-lg sm:text-xl text-gold-light/75 mt-1">Nikola Tesla’s Vibrational Principle &amp; Maria’s Triadic Philosophy</p>
+              </div>
+
+              <div class="space-y-6 text-base sm:text-lg leading-relaxed text-[#EAE4D3]/90 max-w-3xl mx-auto">
+                <p class="drop-cap">
+                  At the turn of the twentieth century, Nikola Tesla stood inside his Colorado Springs laboratory surrounded by towering copper coils and crackling arcs of artificial lightning. While the world measured reality solely by what could be weighed and touched, Tesla perceived a deeper, hidden substrate: an ocean of omnipresent energy governed by harmonic oscillation.
+                </p>
+
+                <div class="p-5 rounded-xl bg-crimson/20 border-l-2 border-gold text-gold-light font-serif italic text-xl">
+                  “If you want to find the secrets of the universe, think in terms of energy, frequency and vibration.”
+                  <span class="block not-italic font-display text-[11px] tracking-[0.25em] text-gold uppercase mt-2">— Nikola Tesla</span>
+                </div>
+
+                <p>
+                  In <strong class="text-gold-light font-semibold">Maria’s philosophy</strong>, Tesla’s physical law becomes the blueprint for human consciousness and self-mastery. Every lasting achievement in the material world exists first as an architectural structure inside the invisible laboratory of the mind. Yet an idea alone is like an unpowered coil; it requires voltage to transmit and a conductor to ground it into physical form.
+                </p>
+
+                ${getQuoteCardBlock(MARIA_QUOTES[0])}
+
+                <!-- Triadic Pillars Visual Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-8">
+                  <div class="p-5 rounded-xl bg-midnight/90 border border-gold/30 hover:border-gold transition">
+                    <div class="font-display text-gold text-xs tracking-[0.25em] uppercase mb-1">I · The Mind</div>
+                    <h3 class="font-display text-lg font-bold text-gold-light mb-2">The Architect</h3>
+                    <p class="text-sm text-[#EAE4D3]/80 leading-relaxed">Defines structural geometry, clarity of vision, and intentional direction before a single brick is laid.</p>
+                  </div>
+                  <div class="p-5 rounded-xl bg-midnight/90 border border-gold/30 hover:border-gold transition">
+                    <div class="font-display text-gold text-xs tracking-[0.25em] uppercase mb-1">II · Emotions</div>
+                    <h3 class="font-display text-lg font-bold text-gold-light mb-2">The Energy</h3>
+                    <p class="text-sm text-[#EAE4D3]/80 leading-relaxed">Supplies the electromagnetic amplitude—conviction, gratitude, and focus—that broadcasts your signal outward.</p>
+                  </div>
+                  <div class="p-5 rounded-xl bg-midnight/90 border border-gold/30 hover:border-gold transition">
+                    <div class="font-display text-gold text-xs tracking-[0.25em] uppercase mb-1">III · Actions</div>
+                    <h3 class="font-display text-lg font-bold text-gold-light mb-2">The Instruments</h3>
+                    <p class="text-sm text-[#EAE4D3]/80 leading-relaxed">The physical grounding wire through which invisible frequencies condense into tangible destiny.</p>
+                  </div>
+                </div>
+
+                <p>
+                  History repeatedly proves that breakthroughs appear impossible until a single disciplined mind tunes into them. Society judges by existing evidence; the visionary builds from latent potential.
+                </p>
+
+                ${getQuoteCardBlock(MARIA_QUOTES[5])}
+              </div>
+            </div>
+          `;
+          break;
+
+        case 2: // CHAPTER II: MATHEMATICS & PHYSICS OF RESONANCE
+          container.innerHTML = `
+            <div>
+              <div class="text-center mb-8">
+                <p class="font-display text-xs tracking-[0.3em] text-gold uppercase">Chapter II</p>
+                <h2 class="font-display text-2xl sm:text-4xl font-bold text-gold-foil mt-2 tracking-wide">The Mathematics &amp; Physics of Resonance</h2>
+                <p class="font-serif italic text-lg sm:text-xl text-gold-light/75 mt-1">Wave Interference, Vortex Arithmetic &amp; Neural Wiring</p>
+              </div>
+
+              <div class="space-y-6 text-base sm:text-lg leading-relaxed text-[#EAE4D3]/90 max-w-3xl mx-auto">
+                <p class="drop-cap">
+                  In classical wave physics, when two waves of matching frequency meet in phase, they undergo <strong class="text-gold-light">constructive interference</strong>—their amplitudes combine to create a standing wave of vastly magnified power. Conversely, scattered, contradictory waves cancel one another out into static noise. Human consciousness operates by the exact same mechanics: when your mental focus (frequency), emotional conviction (amplitude), and daily habits (phase) lock into coherence, your personal signal becomes unmistakable.
+                </p>
+
+                <!-- INTERACTIVE LAB 1: HARMONIC WAVE RESONANCE SIMULATOR -->
+                <div class="my-8 p-5 sm:p-6 rounded-2xl bg-obsidian/95 border border-gold/45 shadow-2xl">
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-gold/20">
+                    <div>
+                      <span class="text-[10px] font-display tracking-[0.25em] text-gold uppercase">Interactive Laboratory I</span>
+                      <h3 class="font-display text-lg sm:text-xl text-gold-light font-bold">Harmonic Wave Resonance Engine</h3>
+                    </div>
+                    <div id="coherenceBadge" class="px-3 py-1 rounded-full text-xs font-display tracking-wider bg-crimson/40 border border-gold/40 text-gold-light">
+                      Coherence: 64%
+                    </div>
+                  </div>
+
+                  <div class="mt-4 rounded-xl overflow-hidden border border-gold/25 bg-[#05070C] relative">
+                    <canvas id="waveCanvas" class="w-full h-48 sm:h-56 block"></canvas>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
+                    <div>
+                      <div class="flex justify-between text-xs font-sans text-gold-light/85 mb-1.5">
+                        <span>Thought Clarity (Hz)</span>
+                        <span id="freqVal" class="text-gold font-semibold">6 Hz</span>
+                      </div>
+                      <input id="freqSlider" type="range" min="1" max="12" value="6" class="w-full gold-slider"/>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-xs font-sans text-gold-light/85 mb-1.5">
+                        <span>Emotional Voltage</span>
+                        <span id="ampVal" class="text-gold font-semibold">75%</span>
+                      </div>
+                      <input id="ampSlider" type="range" min="15" max="100" value="75" class="w-full gold-slider"/>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-xs font-sans text-gold-light/85 mb-1.5">
+                        <span>Action Alignment</span>
+                        <span id="phaseVal" class="text-gold font-semibold">80%</span>
+                      </div>
+                      <input id="phaseSlider" type="range" min="0" max="100" value="80" class="w-full gold-slider"/>
+                    </div>
+                  </div>
+                  <p id="waveInsight" class="mt-4 text-xs font-serif italic text-gold-light/80 text-center">
+                    Adjust the sliders to align thought, emotion, and action into golden constructive resonance.
+                  </p>
+                </div>
+
+                <h3 class="font-display text-xl sm:text-2xl text-gold-light font-bold pt-2">Vortex Mathematics &amp; The Digital Root</h3>
+                <p>
+                  In base-10 arithmetic, reducing any multi-digit number by summing its digits until a single integer remains reveals its <strong class="text-gold-light">digital root</strong>. When we double numbers starting from 1, an eternal loop emerges: <span class="font-mono text-gold">1 → 2 → 4 → 8 → 16(7) → 32(5) → 64(1)</span>. Notice that <strong class="text-gold">3, 6, and 9</strong> never appear inside that physical doubling circuit. Instead, 3 and 6 oscillate back and forth (<span class="font-mono text-gold">3 → 6 → 12(3) → 24(6)</span>), while <strong class="text-gold">9</strong> remains the immovable supreme axis (<span class="font-mono text-gold">9 → 18(9) → 36(9) → 72(9)</span>).
+                </p>
+
+                <!-- INTERACTIVE LAB 2: VORTEX DIGITAL ROOT CALCULATOR -->
+                <div class="my-8 p-5 sm:p-6 rounded-2xl bg-obsidian/95 border border-gold/45 shadow-2xl">
+                  <div class="pb-4 border-b border-gold/20">
+                    <span class="text-[10px] font-display tracking-[0.25em] text-gold uppercase">Interactive Laboratory II</span>
+                    <h3 class="font-display text-lg sm:text-xl text-gold-light font-bold">Vortex Math Digital Root Analyzer</h3>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center mt-5">
+                    <div>
+                      <label for="vortexInput" class="block text-xs font-display tracking-widest text-gold-light/80 uppercase mb-2">
+                        Enter Any Number, Date, or Sequence:
+                      </label>
+                      <input id="vortexInput" type="number" value="369" min="1" max="999999999999"
+                        class="w-full px-4 py-3 rounded-xl bg-midnight border border-gold/40 text-gold-light font-display text-xl focus:outline-none focus:border-gold"
+                        placeholder="e.g. 369, 432, 1856..." />
+
+                      <div class="flex flex-wrap gap-2 mt-3">
+                        <button onclick="setVortexNumber(369)" class="px-3 py-1 rounded-lg bg-midnight border border-gold/30 text-xs font-mono text-gold hover:border-gold">369</button>
+                        <button onclick="setVortexNumber(432)" class="px-3 py-1 rounded-lg bg-midnight border border-gold/30 text-xs font-mono text-gold hover:border-gold">432</button>
+                        <button onclick="setVortexNumber(1856)" class="px-3 py-1 rounded-lg bg-midnight border border-gold/30 text-xs font-mono text-gold hover:border-gold">1856 (Tesla)</button>
+                        <button onclick="setVortexNumber(2026)" class="px-3 py-1 rounded-lg bg-midnight border border-gold/30 text-xs font-mono text-gold hover:border-gold">2026</button>
+                      </div>
+
+                      <div id="vortexResultBox" class="mt-4 p-4 rounded-xl bg-midnight/90 border border-gold/30">
+                        <!-- Populated via JS -->
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col items-center justify-center">
+                      <svg id="vortexCircleSvg" class="w-56 h-56" viewBox="0 0 240 240">
+                        <!-- Rendered via JS -->
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          setTimeout(() => {
+            initWaveSimulator();
+            updateVortexCalculator();
+          }, 40);
+          break;
+
+        case 3: // CHAPTER III: THE SACRED CODE OF 3, 6, AND 9
+          container.innerHTML = `
+            <div>
+              <div class="text-center mb-8">
+                <p class="font-display text-xs tracking-[0.3em] text-gold uppercase">Chapter III</p>
+                <h2 class="font-display text-2xl sm:text-4xl font-bold text-gold-foil mt-2 tracking-wide">The Sacred Code of 3, 6 &amp; 9</h2>
+                <p class="font-serif italic text-lg sm:text-xl text-gold-light/75 mt-1">Structural Symbolism &amp; Daily Harmonic Application</p>
+              </div>
+
+              <div class="space-y-6 text-base sm:text-lg leading-relaxed text-[#EAE4D3]/90 max-w-3xl mx-auto">
+                <p class="drop-cap">
+                  To apply the 3-6-9 code is not to perform passive superstition—it is to impose deliberate, rhythmic architecture upon your daily consciousness. Rather than letting your focus scatter across a thousand reactive distractions, you anchor your mind three times across the solar arc of the day.
+                </p>
+
+                <!-- 3 - 6 - 9 Pillar Breakdown -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-6">
+                  <div class="p-6 rounded-2xl bg-gradient-to-b from-midnight to-obsidian border border-gold/40 text-center">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-gold/15 border border-gold flex items-center justify-center font-display text-2xl font-bold text-gold mb-3">3</div>
+                    <h3 class="font-display text-base font-bold text-gold-light uppercase tracking-wider">Origin &amp; Intention</h3>
+                    <p class="text-xs font-display text-gold/80 tracking-widest uppercase mt-1 mb-3">Morning · The Architect</p>
+                    <p class="text-sm text-[#EAE4D3]/80 leading-relaxed">
+                      Represents the spark of creation: thesis, antithesis, synthesis. At dawn, before external noise enters, you define your core intention <strong>3 times</strong> with crystal clarity.
+                    </p>
+                  </div>
+
+                  <div class="p-6 rounded-2xl bg-gradient-to-b from-midnight to-obsidian border border-gold/40 text-center">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-gold/15 border border-gold flex items-center justify-center font-display text-2xl font-bold text-gold mb-3">6</div>
+                    <h3 class="font-display text-base font-bold text-gold-light uppercase tracking-wider">Harmony &amp; Voltage</h3>
+                    <p class="text-xs font-display text-gold/80 tracking-widest uppercase mt-1 mb-3">Afternoon · The Energy</p>
+                    <p class="text-sm text-[#EAE4D3]/80 leading-relaxed">
+                      Represents equilibrium between inner vision and outer action. At midday, you amplify your emotional coherence and discipline <strong>6 times</strong> to sustain momentum.
+                    </p>
+                  </div>
+
+                  <div class="p-6 rounded-2xl bg-gradient-to-b from-midnight to-obsidian border border-gold/40 text-center">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-gold/15 border border-gold flex items-center justify-center font-display text-2xl font-bold text-gold mb-3">9</div>
+                    <h3 class="font-display text-base font-bold text-gold-light uppercase tracking-wider">Completion &amp; Renewal</h3>
+                    <p class="text-xs font-display text-gold/80 tracking-widest uppercase mt-1 mb-3">Evening · The Axis</p>
+                    <p class="text-sm text-[#EAE4D3]/80 leading-relaxed">
+                      Represents wholeness, gratitude, and transformation. Before sleep, you seal your day <strong>9 times</strong>, transmuting lessons into tomorrow’s higher trajectory.
+                    </p>
+                  </div>
+                </div>
+
+                ${getQuoteCardBlock(MARIA_QUOTES[1])}
+
+                <!-- INTERACTIVE SANCTUARY: 3-6-9 DAILY ALIGNMENT RITUAL -->
+                <div class="my-8 p-5 sm:p-7 rounded-2xl bg-obsidian/95 border border-gold/50 shadow-2xl">
+                  <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gold/25">
+                    <div>
+                      <span class="text-[10px] font-display tracking-[0.25em] text-gold uppercase">Interactive Ritual Sanctuary</span>
+                      <h3 class="font-display text-xl text-gold-light font-bold">Maria’s 3-6-9 Daily Alignment Journal</h3>
+                    </div>
+                    <button onclick="resetSanctuary()" class="px-3 py-1.5 rounded-lg border border-gold/30 text-xs font-sans text-gold-light/70 hover:text-gold hover:border-gold transition">
+                      Clear Entries
+                    </button>
+                  </div>
+
+                  <p class="text-xs sm:text-sm text-gold-light/75 mt-3 mb-5">
+                    Your alignment entries are preserved locally in your browser’s private sanctuary. Complete all 3, 6, and 9 lines to seal your daily circuit.
+                  </p>
+
+                  <!-- Tabs for 3, 6, 9 -->
+                  <div class="grid grid-cols-3 gap-2 mb-5">
+                    <button id="tab3Btn" onclick="switchRitualTab(3)" class="py-2.5 px-3 rounded-xl font-display text-xs tracking-wider uppercase border transition-all bg-gold text-obsidian font-bold border-gold">
+                      Morning (3x)
+                    </button>
+                    <button id="tab6Btn" onclick="switchRitualTab(6)" class="py-2.5 px-3 rounded-xl font-display text-xs tracking-wider uppercase border transition-all bg-midnight text-gold-light border-gold/30 hover:border-gold">
+                      Afternoon (6x)
+                    </button>
+                    <button id="tab9Btn" onclick="switchRitualTab(9)" class="py-2.5 px-3 rounded-xl font-display text-xs tracking-wider uppercase border transition-all bg-midnight text-gold-light border-gold/30 hover:border-gold">
+                      Evening (9x)
+                    </button>
+                  </div>
+
+                  <div id="ritualInputsContainer" class="space-y-2.5">
+                    <!-- Populated via JS -->
+                  </div>
+
+                  <div class="mt-5 pt-4 border-t border-gold/20 flex flex-wrap items-center justify-between gap-3">
+                    <div id="ritualStatusText" class="text-xs font-sans text-gold-light/80">
+                      0 / 18 total harmonic lines inscribed
+                    </div>
+                    <button onclick="saveSanctuary()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-obsidian font-display font-bold text-xs tracking-[0.2em] uppercase shadow-lg hover:brightness-110 transition">
+                      Seal Frequency ✦
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          setTimeout(() => renderRitualTab(currentRitualTab), 30);
+          break;
+
+        case 4: // CHAPTER IV: THE GROWTH MINDSET PHILOSOPHY
+          container.innerHTML = `
+            <div>
+              <div class="text-center mb-8">
+                <p class="font-display text-xs tracking-[0.3em] text-gold uppercase">Chapter IV</p>
+                <h2 class="font-display text-2xl sm:text-4xl font-bold text-gold-foil mt-2 tracking-wide">The Growth Mindset Philosophy</h2>
+                <p class="font-serif italic text-lg sm:text-xl text-gold-light/75 mt-1">Rewiring the Internal Universe Through Conviction &amp; Neuroplasticity</p>
+              </div>
+
+              <div class="space-y-6 text-base sm:text-lg leading-relaxed text-[#EAE4D3]/90 max-w-3xl mx-auto">
+                <p class="drop-cap">
+                  Why do so many people recite affirmations yet remain trapped in identical circumstances? Because superficial wishing collides with subconscious disbelief. You cannot broadcast a signal of abundance while internally rehearsing inadequacy. True manifestation demands a <strong class="text-gold-light">Growth Mindset</strong>—the scientific and philosophical recognition that your intellect, habits, resilience, and capacity are dynamic structures capable of continuous expansion.
+                </p>
+
+                ${getQuoteCardBlock(MARIA_QUOTES[3])}
+
+                <p>
+                  Modern neuroscience confirms what ancient philosophers intuited: through <strong class="text-gold-light">neuroplasticity</strong> and the brain’s <strong class="text-gold-light">Reticular Activating System (RAS)</strong>, your nervous system physically rewires itself around the identity you repeatedly inhabit. When you decide—with unwavering conviction—to grow beyond past limitations, your brain begins filtering the environment for solutions, allies, and pathways that were previously invisible.
+                </p>
+
+                ${getQuoteCardBlock(MARIA_QUOTES[2])}
+
+                <!-- INTERACTIVE MINDSET ALCHEMIST -->
+                <div class="my-8 p-5 sm:p-7 rounded-2xl bg-obsidian/95 border border-gold/45 shadow-2xl">
+                  <div class="pb-4 border-b border-gold/20">
+                    <span class="text-[10px] font-display tracking-[0.25em] text-gold uppercase">Interactive Philosophy Lab</span>
+                    <h3 class="font-display text-lg sm:text-xl text-gold-light font-bold">The Mindset Alchemist: Transmuting Limiting Frequencies</h3>
+                    <p class="text-xs sm:text-sm text-gold-light/70 mt-1">Select any fixed-mindset thought below to transmute it into Maria’s growth-aligned frequency.</p>
+                  </div>
+
+                  <div class="mt-5 space-y-3" id="alchemistList">
+                    ${MINDSET_TRANSMUTATIONS.map((item, idx) => `
+                      <div class="rounded-xl border border-gold/25 bg-midnight/70 overflow-hidden transition-all">
+                        <button onclick="toggleTransmutation(${idx})" class="w-full p-4 text-left flex items-center justify-between gap-3 hover:bg-midnight transition">
+                          <div>
+                            <span class="text-[10px] font-display tracking-[0.2em] text-crimson-light uppercase font-bold block mb-0.5">Low-Frequency Resistance</span>
+                            <span class="font-serif italic text-base sm:text-lg text-[#EAE4D3]/90">${item.fixed}</span>
+                          </div>
+                          <span id="alchIcon-${idx}" class="px-3 py-1 rounded-lg border border-gold/40 text-gold font-display text-[11px] tracking-widest uppercase shrink-0">
+                            Transmute ✦
+                          </span>
+                        </button>
+                        <div id="alchPanel-${idx}" class="hidden p-4 sm:p-5 bg-gradient-to-r from-crimson/20 via-midnight to-midnight border-t border-gold/30">
+                          <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[10px] font-display tracking-[0.25em] text-gold uppercase font-bold">High-Frequency Growth Reframe</span>
+                            <span class="text-[10px] font-mono text-gold-light/70 px-2 py-0.5 rounded bg-gold/10 border border-gold/20">${item.code}</span>
+                          </div>
+                          <p class="font-serif italic text-lg text-gold-light leading-relaxed">${item.growth}</p>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 5: // CHAPTER V: THE 7-STEP BLUEPRINT OF CONSCIOUS CREATION
+          container.innerHTML = `
+            <div>
+              <div class="text-center mb-8">
+                <p class="font-display text-xs tracking-[0.3em] text-gold uppercase">Chapter V</p>
+                <h2 class="font-display text-2xl sm:text-4xl font-bold text-gold-foil mt-2 tracking-wide">The 7-Step Blueprint of Conscious Creation</h2>
+                <p class="font-serif italic text-lg sm:text-xl text-gold-light/75 mt-1">From Invisible Conception to Disciplined Execution</p>
+              </div>
+
+              <div class="space-y-6 text-base sm:text-lg leading-relaxed text-[#EAE4D3]/90 max-w-3xl mx-auto">
+                <p class="drop-cap">
+                  Philosophy achieves greatness only when distilled into daily practice. Integrating Nikola Tesla’s mental engineering with Maria’s principles of cognitive discipline, these seven sequential steps form a complete operating system for transforming intention into measurable reality.
+                </p>
+
+                ${getQuoteCardBlock(MARIA_QUOTES[4])}
+
+                <!-- Interactive 7-Step Mastery Checklist -->
+                <div class="my-8 space-y-3.5" id="sevenStepsContainer">
+                  ${SEVEN_STEPS.map((step, i) => {
+                    const isChecked = completedSteps.includes(i);
+                    return `
+                      <div onclick="toggleStepCompletion(${i})" class="cursor-pointer p-5 rounded-2xl border transition-all ${isChecked ? 'bg-gradient-to-r from-midnight via-deepNavy to-midnight border-gold shadow-lg shadow-gold/10' : 'bg-midnight/60 border-gold/25 hover:border-gold/60'}">
+                        <div class="flex items-start gap-4">
+                          <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display font-bold text-sm shrink-0 border transition-all ${isChecked ? 'bg-gold text-obsidian border-gold' : 'bg-obsidian text-gold border-gold/40'}">
+                            ${isChecked ? '✓' : step.num}
+                          </div>
+                          <div class="flex-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                              <h3 class="font-display text-base sm:text-lg font-bold ${isChecked ? 'text-gold-foil' : 'text-gold-light'}">${step.title}</h3>
+                              <span class="text-[10px] font-display tracking-widest uppercase ${isChecked ? 'text-gold' : 'text-gold-light/40'}">
+                                ${isChecked ? 'Activated' : 'Tap to Activate'}
+                              </span>
+                            </div>
+                            <p class="mt-2 text-sm sm:text-base text-[#EAE4D3]/85 leading-relaxed">${step.desc}</p>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="p-4 rounded-xl bg-midnight/90 border border-gold/30 flex items-center justify-between">
+                  <span class="font-display text-xs tracking-widest text-gold-light uppercase">Daily Blueprint Mastery:</span>
+                  <span id="stepsMasteryCounter" class="font-display text-sm font-bold text-gold">${completedSteps.length} / 7 Steps Activated</span>
+                </div>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 6: // CHAPTER VI: MARIA'S GALLERY OF APHORISMS (ORACLE DECK)
+          container.innerHTML = `
+            <div>
+              <div class="text-center mb-8">
+                <p class="font-display text-xs tracking-[0.3em] text-gold uppercase">Chapter VI</p>
+                <h2 class="font-display text-2xl sm:text-4xl font-bold text-gold-foil mt-2 tracking-wide">Maria’s Gallery of Aphorisms</h2>
+                <p class="font-serif italic text-lg sm:text-xl text-gold-light/75 mt-1">The Eight Sovereign Pillars of the Codex</p>
+              </div>
+
+              <!-- Interactive Oracle Draw Feature -->
+              <div class="max-w-2xl mx-auto mb-12 p-6 sm:p-8 rounded-2xl bg-gradient-to-b from-midnight via-obsidian to-midnight border border-gold/50 text-center shadow-2xl relative">
+                <span class="text-[10px] font-display tracking-[0.3em] text-gold uppercase">Interactive Frequency Oracle</span>
+                <h3 class="font-display text-xl sm:text-2xl text-gold-light font-bold mt-1">Draw Your Daily Guiding Axiom</h3>
+                <p class="text-xs sm:text-sm text-gold-light/70 mt-1 mb-6">Focus on a question or intention, then draw a celestial card from Maria’s Codex.</p>
+
+                <div id="oracleDisplayCard" class="p-6 sm:p-8 rounded-2xl bg-obsidian/95 border border-gold/40 min-h-[210px] flex flex-col items-center justify-center transition-all duration-500">
+                  <div class="text-gold text-2xl mb-2">✦ 3 · 6 · 9 ✦</div>
+                  <p class="font-serif italic text-xl sm:text-2xl text-gold-light leading-relaxed">
+                    “${MARIA_QUOTES[activeOracleIndex].text}”
+                  </p>
+                  <div class="mt-4 font-display text-xs tracking-[0.3em] text-gold uppercase font-bold">M A R I A</div>
+                  <div class="mt-1 text-[11px] font-sans text-gold-light/50">${MARIA_QUOTES[activeOracleIndex].theme}</div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <button onclick="drawOracleCard()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-obsidian font-display font-bold text-xs tracking-[0.2em] uppercase shadow-lg hover:brightness-110 transition">
+                    Draw New Card ✦
+                  </button>
+                  <button onclick="copyQuoteText(${activeOracleIndex})" class="px-5 py-3 rounded-xl border border-gold/40 bg-midnight hover:border-gold text-gold-light font-display text-xs tracking-[0.18em] uppercase transition">
+                    Copy Axiom
+                  </button>
+                </div>
+              </div>
+
+              <!-- Full Grid of All 8 Bespoke Quote Cards -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                ${MARIA_QUOTES.map((q, idx) => `
+                  <div class="p-6 sm:p-7 rounded-2xl bg-gradient-to-b from-midnight/95 to-obsidian border border-gold/35 hover:border-gold transition-all flex flex-col justify-between shadow-xl group relative">
+                    <div>
+                      <div class="flex items-center justify-between text-[10px] font-display tracking-[0.22em] text-gold/80 uppercase mb-4 pb-2 border-b border-gold/15">
+                        <span>Card 0${q.id} · ${q.theme}</span>
+                        <span>3·6·9</span>
+                      </div>
+                      <p class="font-serif italic text-lg sm:text-xl text-gold-light leading-relaxed">
+                        “${q.text}”
+                      </p>
+                    </div>
+                    <div class="mt-6 pt-3 border-t border-gold/15 flex items-center justify-between">
+                      <span class="font-display text-xs tracking-[0.3em] text-gold uppercase font-semibold">M A R I A</span>
+                      <button onclick="copyQuoteText(${idx})" class="text-[11px] font-sans text-gold-light/60 hover:text-gold transition flex items-center gap-1">
+                        <span>Copy</span>
+                        <span>⧉</span>
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+          break;
+      }
+    }
+
+    // =========================================================================
+    // 4. NAVIGATION & STATE MANAGEMENT
+    // =========================================================================
+    let currentChapter = 0;
+    let activeOracleIndex = 0;
+    let completedSteps = JSON.parse(localStorage.getItem('maria_codex_steps') || '[]');
+    let currentRitualTab = 3;
+    let ritualData = JSON.parse(localStorage.getItem('maria_codex_ritual') || '{"3":["","",""],"6":["","","","","",""],"9":["","","","","","","","",""]}');
+
+    function goToChapter(idx) {
+      if (idx < 0 || idx >= CHAPTERS.length) return;
+      currentChapter = idx;
+
+      // Trigger smooth animation reset
+      const viewport = document.getElementById('bookViewport');
+      viewport.classList.remove('page-transition-enter');
+      void viewport.offsetWidth;
+      viewport.classList.add('page-transition-enter');
+
+      renderChapter(currentChapter);
+      updateChromeUI();
+      closeTOC();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextChapter() {
+      if (currentChapter < CHAPTERS.length - 1) {
+        goToChapter(currentChapter + 1);
+      }
+    }
+
+    function prevChapter() {
+      if (currentChapter > 0) {
+        goToChapter(currentChapter - 1);
+      }
+    }
+
+    function updateChromeUI() {
+      const chap = CHAPTERS[currentChapter];
+      document.getElementById('headerChapterLabel').textContent = `${chap.short} · ${chap.title}`;
+      document.getElementById('pageIndicator').textContent = `${currentChapter} / ${CHAPTERS.length - 1}`;
+      
+      const pct = (currentChapter / (CHAPTERS.length - 1)) * 100;
+      document.getElementById('readingProgressBar').style.width = `${pct}%`;
+
+      document.getElementById('prevPageBtn').disabled = currentChapter === 0;
+      const nextBtn = document.getElementById('nextPageBtn');
+      nextBtn.disabled = currentChapter === CHAPTERS.length - 1;
+      document.getElementById('nextBtnText').textContent = currentChapter === 0 ? 'Begin Reading' : 'Next Folio';
+
+      // Update Page Dots
+      const dotsContainer = document.getElementById('pageDots');
+      dotsContainer.innerHTML = CHAPTERS.map((c, i) => `
+        <button onclick="goToChapter(${i})" aria-label="Go to ${c.short}"
+          class="h-2 rounded-full transition-all ${i === currentChapter ? 'w-7 bg-gold' : 'w-2 bg-gold/30 hover:bg-gold/60'}">
+        </button>
+      `).join('');
+
+      // Update TOC active highlight
+      const tocList = document.getElementById('tocList');
+      tocList.innerHTML = CHAPTERS.map((c, i) => `
+        <button onclick="goToChapter(${i})" class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between ${i === currentChapter ? 'bg-gold/15 border-gold text-gold-light' : 'bg-midnight/50 border-gold/15 text-[#EAE4D3]/80 hover:border-gold/50'}">
+          <div>
+            <div class="font-display text-[10px] tracking-[0.25em] text-gold uppercase">${c.short}</div>
+            <div class="font-serif text-lg font-semibold mt-0.5">${c.title}</div>
+          </div>
+          <span class="text-gold text-xs">${i === currentChapter ? '✦' : '→'}</span>
+        </button>
+      `).join('');
+    }
+
+    // Keyboard Arrow Navigation
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'ArrowRight') nextChapter();
+      if (e.key === 'ArrowLeft') prevChapter();
+    });
+
+    // TOC Drawer Controls
+    const tocOverlay = document.getElementById('tocOverlay');
+    const tocDrawer = document.getElementById('tocDrawer');
+
+    document.getElementById('tocToggleBtn').addEventListener('click', () => {
+      tocOverlay.classList.remove('hidden');
+      setTimeout(() => {
+        tocOverlay.classList.remove('opacity-0');
+        tocDrawer.classList.remove('-translate-x-full');
+      }, 10);
+    });
+
+    function closeTOC() {
+      tocOverlay.classList.add('opacity-0');
+      tocDrawer.classList.add('-translate-x-full');
+      setTimeout(() => tocOverlay.classList.add('hidden'), 300);
+    }
+
+    document.getElementById('tocCloseBtn').addEventListener('click', closeTOC);
+    tocOverlay.addEventListener('click', (e) => {
+      if (e.target === tocOverlay) closeTOC();
+    });
+
+    // =========================================================================
+    // 5. INTERACTIVE LAB 1: WAVE RESONANCE VISUALIZER
+    // =========================================================================
+    let waveAnimId = null;
+    function initWaveSimulator() {
+      if (waveAnimId) cancelAnimationFrame(waveAnimId);
+      const canvas = document.getElementById('waveCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const freqSlider = document.getElementById('freqSlider');
+      const ampSlider = document.getElementById('ampSlider');
+      const phaseSlider = document.getElementById('phaseSlider');
+
+      let t = 0;
+
+      function draw() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+          canvas.width = Math.floor(rect.width * dpr);
+          canvas.height = Math.floor(rect.height * dpr);
+        }
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = rect.height;
+        const midY = h / 2;
+
+        const freq = parseFloat(freqSlider.value);
+        const amp = parseFloat(ampSlider.value) / 100;
+        const align = parseFloat(phaseSlider.value) / 100;
+
+        document.getElementById('freqVal').textContent = `${freq} Hz`;
+        document.getElementById('ampVal').textContent = `${Math.round(amp * 100)}%`;
+        document.getElementById('phaseVal').textContent = `${Math.round(align * 100)}%`;
+
+        const coherence = Math.round((amp * 0.45 + align * 0.55) * 100);
+        const badge = document.getElementById('coherenceBadge');
+        badge.textContent = `Coherence: ${coherence}%`;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Subtle center axis line
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.15)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, midY);
+        ctx.lineTo(w, midY);
+        ctx.stroke();
+
+        // Wave 1: Thought Wave (Champagne Gold)
+        ctx.strokeStyle = 'rgba(243, 229, 171, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const y = midY + Math.sin((x / w) * Math.PI * 2 * freq + t) * (h * 0.28 * amp);
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Wave 2: Emotional/Action Wave (Crimson/Amber)
+        const phaseOffset = (1 - align) * Math.PI;
+        ctx.strokeStyle = 'rgba(180, 40, 60, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const y = midY + Math.sin((x / w) * Math.PI * 2 * freq + t + phaseOffset) * (h * 0.28 * amp);
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Resultant Constructive Resonance Wave (Luminous Gold)
+        ctx.strokeStyle = '#D4AF37';
+        ctx.shadowColor = '#D4AF37';
+        ctx.shadowBlur = coherence > 80 ? 12 : 4;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 2) {
+          const y1 = Math.sin((x / w) * Math.PI * 2 * freq + t);
+          const y2 = Math.sin((x / w) * Math.PI * 2 * freq + t + phaseOffset);
+          const combined = ((y1 + y2) / 2) * (h * 0.38 * amp);
+          x === 0 ? ctx.moveTo(x, midY + combined) : ctx.lineTo(x, midY + combined);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        ctx.restore();
+        t += 0.04;
+        waveAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // =========================================================================
+    // 6. INTERACTIVE LAB 2: VORTEX DIGITAL ROOT CALCULATOR
+    // =========================================================================
+    function computeDigitalRoot(numStr) {
+      let clean = String(numStr).replace(/\D/g, '');
+      if (!clean) return { root: 9, steps: ['9'] };
+      let steps = [clean];
+      while (clean.length > 1) {
+        const sum = clean.split('').reduce((acc, d) => acc + parseInt(d, 10), 0);
+        clean = String(sum);
+        steps.push(clean);
+      }
+      return { root: parseInt(clean, 10), steps };
+    }
+
+    function setVortexNumber(n) {
+      const inp = document.getElementById('vortexInput');
+      if (inp) {
+        inp.value = n;
+        updateVortexCalculator();
+      }
+    }
+
+    function updateVortexCalculator() {
+      const inp = document.getElementById('vortexInput');
+      if (!inp) return;
+      inp.oninput = updateVortexCalculator;
+
+      const { root, steps } = computeDigitalRoot(inp.value || '369');
+      const isSacred = [3, 6, 9].includes(root);
+
+      const meanings = {
+        3: "3 · The Principle of Intention & Creative Spark (The Mind / Architect).",
+        6: "6 · The Principle of Harmonic Resonance & Emotional Voltage (The Energy).",
+        9: "9 · The Supreme Axis of Completion, Mastery & Infinite Renewal.",
+        1: "1 · Physical Circuit: Initiation & Individual Focus.",
+        2: "2 · Physical Circuit: Duality & Polarity.",
+        4: "4 · Physical Circuit: Structural Foundation & Form.",
+        5: "5 · Physical Circuit: Dynamic Motion & Catalyst.",
+        7: "7 · Physical Circuit: Introspection & Analytical Inquiry.",
+        8: "8 · Physical Circuit: Material Amplification & Balance."
+      };
+
+      const resBox = document.getElementById('vortexResultBox');
+      resBox.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-display tracking-widest text-gold-light/70 uppercase">Digital Root:</span>
+          <span class="font-display text-3xl font-bold ${isSacred ? 'text-gold-foil' : 'text-gold-light'}">${root}</span>
+        </div>
+        <div class="text-xs font-mono text-gold/80 mt-1">Reduction: ${steps.join(' → ')}</div>
+        <p class="mt-2.5 text-xs sm:text-sm font-serif italic text-gold-light/90">${meanings[root] || ''}</p>
+      `;
+
+      // Draw 9-Point Vortex Circle SVG
+      const svg = document.getElementById('vortexCircleSvg');
+      const cx = 120, cy = 120, r = 90;
+      const pts = {};
+      for (let i = 1; i <= 9; i++) {
+        const angle = ((i * 40) - 90) * (Math.PI / 180);
+        pts[i] = {
+          x: cx + r * Math.cos(angle),
+          y: cy + r * Math.sin(angle)
+        };
+      }
+
+      // Doubling circuit lines: 1-2-4-8-7-5-1
+      const circuitOrder = [1, 2, 4, 8, 7, 5, 1];
+      const circuitPath = circuitOrder.map((n, idx) => `${idx === 0 ? 'M' : 'L'}${pts[n].x.toFixed(1)} ${pts[n].y.toFixed(1)}`).join(' ');
+
+      // 3-6-9 Triangle
+      const trianglePath = `M${pts[9].x.toFixed(1)} ${pts[9].y.toFixed(1)} L${pts[3].x.toFixed(1)} ${pts[3].y.toFixed(1)} L${pts[6].x.toFixed(1)} ${pts[6].y.toFixed(1)} Z`;
+
+      let nodesHtml = '';
+      for (let i = 1; i <= 9; i++) {
+        const active = i === root;
+        const sacred = [3, 6, 9].includes(i);
+        nodesHtml += `
+          <g>
+            <circle cx="${pts[i].x}" cy="${pts[i].y}" r="${active ? 16 : 12}"
+              fill="${active ? '#D4AF37' : '#0D1322'}"
+              stroke="${sacred ? '#D4AF37' : 'rgba(212,175,55,0.4)'}"
+              stroke-width="${active ? 2.5 : 1.2}" />
+            <text x="${pts[i].x}" y="${pts[i].y + 4}" text-anchor="middle"
+              font-family="Cinzel, serif" font-weight="bold" font-size="${active ? 14 : 11}"
+              fill="${active ? '#07090F' : (sacred ? '#F3E5AB' : '#9CA3AF')}">
+              ${i}
+            </text>
+          </g>
+        `;
+      }
+
+      svg.innerHTML = `
+        <circle cx="${cx}" cy="${cy}" r="${r}" stroke="rgba(212,175,55,0.25)" stroke-width="1" fill="none"/>
+        <path d="${circuitPath}" stroke="rgba(243,229,171,0.25)" stroke-width="1.2" fill="none"/>
+        <path d="${trianglePath}" stroke="#D4AF37" stroke-width="1.8" fill="rgba(212,175,55,0.06)"/>
+        ${nodesHtml}
+      `;
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE SANCTUARY: 3-6-9 DAILY JOURNAL (LOCAL STORAGE)
+    // =========================================================================
+    function switchRitualTab(count) {
+      currentRitualTab = count;
+      [3, 6, 9].forEach(n => {
+        const btn = document.getElementById(`tab${n}Btn`);
+        if (!btn) return;
+        if (n === count) {
+          btn.className = "py-2.5 px-3 rounded-xl font-display text-xs tracking-wider uppercase border transition-all bg-gold text-obsidian font-bold border-gold";
+        } else {
+          btn.className = "py-2.5 px-3 rounded-xl font-display text-xs tracking-wider uppercase border transition-all bg-midnight text-gold-light border-gold/30 hover:border-gold";
+        }
+      });
+      renderRitualTab(count);
+    }
+
+    function renderRitualTab(count) {
+      const container = document.getElementById('ritualInputsContainer');
+      if (!container) return;
+
+      const placeholders = {
+        3: "Inscribe clear intention of what you are building...",
+        6: "Affirm the elevated emotion & discipline you embody...",
+        9: "Anchor gratitude & concrete action completed..."
+      };
+
+      const arr = ritualData[String(count)] || Array(count).fill("");
+      container.innerHTML = arr.map((val, idx) => `
+        <div class="flex items-center gap-2.5">
+          <span class="w-6 text-right font-display text-xs text-gold/80">${idx + 1}.</span>
+          <input type="text" value="${val.replace(/"/g, '&quot;')}"
+            oninput="updateRitualEntry(${count}, ${idx}, this.value)"
+            placeholder="${placeholders[count]}"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-midnight/90 border border-gold/25 focus:border-gold focus:outline-none text-sm text-gold-light placeholder-gold-light/30" />
+        </div>
+      `).join('');
+
+      updateRitualProgress();
+    }
+
+    function updateRitualEntry(count, idx, val) {
+      ritualData[String(count)][idx] = val;
+      localStorage.setItem('maria_codex_ritual', JSON.stringify(ritualData));
+      updateRitualProgress();
+    }
+
+    function updateRitualProgress() {
+      const statusEl = document.getElementById('ritualStatusText');
+      if (!statusEl) return;
+      const filled = [...ritualData["3"], ...ritualData["6"], ...ritualData["9"]].filter(s => s.trim().length > 0).length;
+      statusEl.textContent = `${filled} / 18 total harmonic lines inscribed`;
+    }
+
+    function saveSanctuary() {
+      localStorage.setItem('maria_codex_ritual', JSON.stringify(ritualData));
+      showToast("3·6·9 Alignment Inscribed & Sealed");
+    }
+
+    function resetSanctuary() {
+      ritualData = { "3": ["", "", ""], "6": ["", "", "", "", "", ""], "9": ["", "", "", "", "", "", "", "", ""] };
+      localStorage.setItem('maria_codex_ritual', JSON.stringify(ritualData));
+      renderRitualTab(currentRitualTab);
+      showToast("Sanctuary Cleared for New Cycle");
+    }
+
+    // =========================================================================
+    // 8. CHAPTER IV & V & VI INTERACTIONS
+    // =========================================================================
+    function toggleTransmutation(idx) {
+      const panel = document.getElementById(`alchPanel-${idx}`);
+      const icon = document.getElementById(`alchIcon-${idx}`);
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      icon.textContent = isHidden ? 'Aligned ✓' : 'Transmute ✦';
+    }
+
+    function toggleStepCompletion(idx) {
+      if (completedSteps.includes(idx)) {
+        completedSteps = completedSteps.filter(i => i !== idx);
+      } else {
+        completedSteps.push(idx);
+      }
+      localStorage.setItem('maria_codex_steps', JSON.stringify(completedSteps));
+      renderChapter(5);
+      showToast(`Step ${idx + 1} Updated (${completedSteps.length}/7)`);
+    }
+
+    function drawOracleCard() {
+      let nextIdx = Math.floor(Math.random() * MARIA_QUOTES.length);
+      if (nextIdx === activeOracleIndex) {
+        nextIdx = (nextIdx + 1) % MARIA_QUOTES.length;
+      }
+      activeOracleIndex = nextIdx;
+      const card = document.getElementById('oracleDisplayCard');
+      if (card) {
+        card.style.opacity = '0';
+        card.style.transform = 'scale(0.97)';
+        setTimeout(() => {
+          const q = MARIA_QUOTES[activeOracleIndex];
+          card.innerHTML = `
+            <div class="text-gold text-2xl mb-2">✦ 3 · 6 · 9 ✦</div>
+            <p class="font-serif italic text-xl sm:text-2xl text-gold-light leading-relaxed">
+              “${q.text}”
+            </p>
+            <div class="mt-4 font-display text-xs tracking-[0.3em] text-gold uppercase font-bold">M A R I A</div>
+            <div class="mt-1 text-[11px] font-sans text-gold-light/50">${q.theme}</div>
+          `;
+          card.style.opacity = '1';
+          card.style.transform = 'scale(1)';
+        }, 220);
+      }
+    }
+
+    function copyQuoteText(idx) {
+      const q = MARIA_QUOTES[idx];
+      const fullText = `“${q.text}” — Maria (The 3-6-9 Codex · Gloria Masterpieces Studio)`;
+      const tempArea = document.createElement('textarea');
+      tempArea.value = fullText;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        showToast("Maria's Axiom Copied to Clipboard");
+      } catch (err) {
+        showToast("Select & copy text manually");
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    // =========================================================================
+    // 9. WEB AUDIO API 432HZ / 369HZ AMBIENT HARMONIC SYNTHESIZER
+    // =========================================================================
+    let audioCtx = null;
+    let isAudioPlaying = false;
+    let masterGain = null;
+
+    document.getElementById('audioToggleBtn').addEventListener('click', () => {
+      if (!isAudioPlaying) {
+        startHarmonicDrone();
+      } else {
+        stopHarmonicDrone();
+      }
+    });
+
+    function startHarmonicDrone() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        masterGain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 1.5);
+        masterGain.connect(audioCtx.destination);
+
+        // 432Hz + 216Hz (Octave) + 369Hz subtle harmonic chord
+        const freqs = [216, 369, 432];
+        freqs.forEach((f, i) => {
+          const osc = audioCtx.createOscillator();
+          const oscGain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+          oscGain.gain.setValueAtTime(i === 1 ? 0.25 : 0.45, audioCtx.currentTime);
+          osc.connect(oscGain);
+          oscGain.connect(masterGain);
+          osc.start();
+        });
+
+        isAudioPlaying = true;
+        document.getElementById('audioIcon').className = "w-2 h-2 rounded-full bg-gold animate-ping";
+        document.getElementById('audioLabel').textContent = "432Hz Tone: On";
+        showToast("432Hz · 369Hz Harmonic Field Activated");
+      } catch (e) {
+        showToast("Audio unavailable in this browser");
+      }
+    }
+
+    function stopHarmonicDrone() {
+      if (audioCtx && masterGain) {
+        masterGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.6);
+        setTimeout(() => {
+          if (audioCtx) {
+            audioCtx.close();
+            audioCtx = null;
+          }
+        }, 650);
+      }
+      isAudioPlaying = false;
+      document.getElementById('audioIcon').className = "w-2 h-2 rounded-full bg-gold/40";
+      document.getElementById('audioLabel').textContent = "432Hz Tone: Off";
+      showToast("Harmonic Field Muted");
+    }
+
+    // =========================================================================
+    // 10. TOAST & CELESTIAL STARFIELD BACKGROUND CANVAS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const textEl = document.getElementById('toastText');
+      textEl.textContent = msg;
+      banner.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    function initCelestialStarfield() {
+      const canvas = document.getElementById('celestialBg');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(130, Math.floor((canvas.width * canvas.height) / 11000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 1.5 + 0.3,
+          alpha: Math.random() * 0.7 + 0.15,
+          speed: Math.random() * 0.015 + 0.004,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Subtle sacred geometry watermark circle in center
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const radius = Math.min(canvas.width, canvas.height) * 0.38;
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.04)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        stars.forEach(s => {
+          s.phase += s.speed;
+          const currentAlpha = s.alpha * (0.6 + 0.4 * Math.sin(s.phase));
+          ctx.fillStyle = `rgba(243, 229, 171, ${currentAlpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      initCelestialStarfield();
+      goToChapter(0);
+    });
+  </script>
+</body>
+</html>
